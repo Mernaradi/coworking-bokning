@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Coworking Bokning – testpanel</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div>
+        <h1>Coworking Bokning</h1>
+        <p class="subtitle">Testpanel för API:t</p>
+      </div>
+      <div id="session" class="session" hidden>
+        <span id="session-text"></span>
+        <button id="logout-button" class="button button--ghost" type="button">Logga ut</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section id="auth-section" class="card">
+        <h2>Logga in eller registrera dig</h2>
+        <form id="auth-form" class="form">
+          <label for="username">Användarnamn</label>
+          <input id="username" autocomplete="username" required />
+          <label for="password">Lösenord</label>
+          <input id="password" type="password" autocomplete="current-password" required />
+          <div class="row">
+            <button class="button" type="submit" data-action="login">Logga in</button>
+            <button class="button button--ghost" type="submit" data-action="register">Registrera</button>
+          </div>
+        </form>
+        <p class="hint">Lokalt finns ett admin-konto: <code>admin</code> / <code>admin123</code></p>
+      </section>
+
+      <div id="app-section" class="grid" hidden>
+        <section class="card">
+          <h2>Rum</h2>
+          <ul id="room-list" class="list"></ul>
+
+          <form id="room-form" class="form admin-only" hidden>
+            <h3 id="room-form-title">Nytt rum</h3>
+            <input id="room-id" type="hidden" />
+            <label for="room-name">Namn</label>
+            <input id="room-name" required />
+            <label for="room-capacity">Kapacitet</label>
+            <input id="room-capacity" type="number" min="1" required />
+            <label for="room-type">Typ</label>
+            <select id="room-type">
+              <option value="workspace">Arbetsplats (workspace)</option>
+              <option value="conference">Konferensrum (conference)</option>
+            </select>
+            <div class="row">
+              <button class="button" type="submit">Spara rum</button>
+              <button id="room-cancel" class="button button--ghost" type="button" hidden>Avbryt</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Bokningar</h2>
+          <ul id="booking-list" class="list"></ul>
+
+          <form id="booking-form" class="form">
+            <h3 id="booking-form-title">Ny bokning</h3>
+            <input id="booking-id" type="hidden" />
+            <label for="booking-room">Rum</label>
+            <select id="booking-room" required></select>
+            <label for="booking-start">Start</label>
+            <input id="booking-start" type="datetime-local" required />
+            <label for="booking-end">Slut</label>
+            <input id="booking-end" type="datetime-local" required />
+            <div class="row">
+              <button class="button" type="submit">Spara bokning</button>
+              <button id="booking-cancel" class="button button--ghost" type="button" hidden>Avbryt</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Notiser i realtid</h2>
+          <p id="socket-status" class="hint">Inte ansluten</p>
+          <ul id="notification-list" class="list notifications"></ul>
+        </section>
+
+        <section class="card admin-only" hidden>
+          <h2>Användare (admin)</h2>
+          <ul id="user-list" class="list"></ul>
+        </section>
+      </div>
+
+      <p id="message" class="message" role="status"></p>
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
