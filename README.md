@@ -4,7 +4,7 @@ Ett REST-API byggt med **Node.js** och **Express** för ett coworking space. Anv
 logga in och boka arbetsplatser eller konferensrum. Administratörer kan hantera rum, användare och alla
 bokningar. När en bokning skapas, ändras eller tas bort skickas en notis i realtid via **socket.io**.
 
-**Live:** `https://DIN-APP.onrender.com` (testpanel på startsidan, hälsokontroll på `/health`)
+**Live:** `https://coworking-bokning.onrender.com` (testpanel på startsidan, hälsokontroll på `/health`)
 
 ---
 
@@ -42,18 +42,18 @@ bokningar. När en bokning skapas, ändras eller tas bort skickas en notis i rea
 
 ## Teknik
 
-| Teknik | Användning |
-|---|---|
-| Node.js + Express 5 | Server och REST-API |
-| MongoDB + Mongoose | Databas och scheman (Users, Rooms, Bookings) |
-| bcrypt | Hashning av lösenord |
-| jsonwebtoken (JWT) | Autentisering och skyddade rutter |
-| socket.io | Realtidsnotiser via WebSocket |
-| Redis | Cache för rumslistan |
-| winston | Loggning till terminal och filer |
-| helmet + cors | Säkerhetsheaders och CORS |
-| dotenv | Miljövariabler från `.env` |
-| Render + MongoDB Atlas | Deployment och databas i molnet |
+| Teknik                 | Användning                                   |
+| ---------------------- | -------------------------------------------- |
+| Node.js + Express 5    | Server och REST-API                          |
+| MongoDB + Mongoose     | Databas och scheman (Users, Rooms, Bookings) |
+| bcrypt                 | Hashning av lösenord                         |
+| jsonwebtoken (JWT)     | Autentisering och skyddade rutter            |
+| socket.io              | Realtidsnotiser via WebSocket                |
+| Redis                  | Cache för rumslistan                         |
+| winston                | Loggning till terminal och filer             |
+| helmet + cors          | Säkerhetsheaders och CORS                    |
+| dotenv                 | Miljövariabler från `.env`                   |
+| Render + MongoDB Atlas | Deployment och databas i molnet              |
 
 ---
 
@@ -80,25 +80,25 @@ Projektet fungerar direkt utan konfiguration:
 
 Vill du använda din egen databas kopierar du `.env.example` till `.env` och fyller i värdena.
 
-| Kommando | Vad det gör |
-|---|---|
-| `npm install` | Installerar beroenden |
+| Kommando      | Vad det gör                                                  |
+| ------------- | ------------------------------------------------------------ |
+| `npm install` | Installerar beroenden                                        |
 | `npm run dev` | Startar servern och startar om den automatiskt vid ändringar |
-| `npm start` | Startar servern (används i produktion) |
+| `npm start`   | Startar servern (används i produktion)                       |
 
 ---
 
 ## Miljövariabler
 
-| Variabel | Beskrivning | Krävs i produktion |
-|---|---|---|
-| `PORT` | Port för servern (standard 3000) | Nej, sätts av Render |
-| `NODE_ENV` | `production` i molnet | Ja |
-| `MONGODB_URI` | Anslutningssträng till MongoDB Atlas | Ja |
-| `JWT_SECRET` | Hemlig nyckel för att signera tokens | Ja |
-| `JWT_EXPIRES_IN` | Hur länge en token gäller (standard `2h`) | Nej |
-| `REDIS_URL` | Anslutning till Redis | Nej, men rekommenderas |
-| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Admin-konto som skapas vid start | Ja, för att få en admin |
+| Variabel                            | Beskrivning                               | Krävs i produktion      |
+| ----------------------------------- | ----------------------------------------- | ----------------------- |
+| `PORT`                              | Port för servern (standard 3000)          | Nej, sätts av Render    |
+| `NODE_ENV`                          | `production` i molnet                     | Ja                      |
+| `MONGODB_URI`                       | Anslutningssträng till MongoDB Atlas      | Ja                      |
+| `JWT_SECRET`                        | Hemlig nyckel för att signera tokens      | Ja                      |
+| `JWT_EXPIRES_IN`                    | Hur länge en token gäller (standard `2h`) | Nej                     |
+| `REDIS_URL`                         | Anslutning till Redis                     | Nej, men rekommenderas  |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | Admin-konto som skapas vid start          | Ja, för att få en admin |
 
 `.env` finns i `.gitignore` och laddas aldrig upp till GitHub.
 
@@ -140,16 +140,16 @@ kontrollerar inloggning och roll, **controllers** innehåller logiken och **mode
 
 ## Roller och behörigheter
 
-| Funktion | User | Admin |
-|---|:---:|:---:|
-| Registrera sig och logga in | ✅ | ✅ |
-| Se rum | ✅ | ✅ |
-| Skapa, ändra och ta bort rum | ❌ | ✅ |
-| Skapa bokningar | ✅ | ✅ |
-| Se bokningar | Sina egna | Alla |
-| Ändra och ta bort bokningar | Sina egna | Alla |
-| Se alla användare med bokningar | ❌ | ✅ |
-| Ta bort användare | ❌ | ✅ |
+| Funktion                        |   User    | Admin |
+| ------------------------------- | :-------: | :---: |
+| Registrera sig och logga in     |    ✅     |  ✅   |
+| Se rum                          |    ✅     |  ✅   |
+| Skapa, ändra och ta bort rum    |    ❌     |  ✅   |
+| Skapa bokningar                 |    ✅     |  ✅   |
+| Se bokningar                    | Sina egna | Alla  |
+| Ändra och ta bort bokningar     | Sina egna | Alla  |
+| Se alla användare med bokningar |    ❌     |  ✅   |
+| Ta bort användare               |    ❌     |  ✅   |
 
 Alla som registrerar sig blir `User`. Admin-kontot skapas av servern vid start från `ADMIN_USERNAME` och
 `ADMIN_PASSWORD`, så ingen kan göra sig själv till admin via API:t.
@@ -174,21 +174,21 @@ Fel returneras alltid i formatet:
 
 ### Översikt
 
-| Metod | Rutt | Behörighet | Beskrivning |
-|---|---|---|---|
-| POST | `/register` | Alla | Registrera en ny användare |
-| POST | `/login` | Alla | Logga in och få en JWT-token |
-| GET | `/rooms` | Inloggad | Hämta alla rum |
-| POST | `/rooms` | Admin | Skapa ett rum |
-| PUT | `/rooms/:id` | Admin | Uppdatera ett rum |
-| DELETE | `/rooms/:id` | Admin | Ta bort ett rum och dess bokningar |
-| POST | `/bookings` | Inloggad | Skapa en bokning |
-| GET | `/bookings` | Inloggad | Egna bokningar (User) eller alla (Admin) |
-| PUT | `/bookings/:id` | Skaparen eller Admin | Uppdatera en bokning |
-| DELETE | `/bookings/:id` | Skaparen eller Admin | Ta bort en bokning |
-| GET | `/users` | Admin | Alla användare med deras bokningar |
-| DELETE | `/users/:id` | Admin | Ta bort en användare och dess bokningar |
-| GET | `/health` | Alla | Status för server, databas och cache |
+| Metod  | Rutt            | Behörighet           | Beskrivning                              |
+| ------ | --------------- | -------------------- | ---------------------------------------- |
+| POST   | `/register`     | Alla                 | Registrera en ny användare               |
+| POST   | `/login`        | Alla                 | Logga in och få en JWT-token             |
+| GET    | `/rooms`        | Inloggad             | Hämta alla rum                           |
+| POST   | `/rooms`        | Admin                | Skapa ett rum                            |
+| PUT    | `/rooms/:id`    | Admin                | Uppdatera ett rum                        |
+| DELETE | `/rooms/:id`    | Admin                | Ta bort ett rum och dess bokningar       |
+| POST   | `/bookings`     | Inloggad             | Skapa en bokning                         |
+| GET    | `/bookings`     | Inloggad             | Egna bokningar (User) eller alla (Admin) |
+| PUT    | `/bookings/:id` | Skaparen eller Admin | Uppdatera en bokning                     |
+| DELETE | `/bookings/:id` | Skaparen eller Admin | Ta bort en bokning                       |
+| GET    | `/users`        | Admin                | Alla användare med deras bokningar       |
+| DELETE | `/users/:id`    | Admin                | Ta bort en användare och dess bokningar  |
+| GET    | `/health`       | Alla                 | Status för server, databas och cache     |
 
 ---
 
@@ -301,7 +301,12 @@ kom från cachen (`HIT`) eller databasen (`MISS`).
 ```json
 {
   "message": "Rummet har skapats.",
-  "room": { "_id": "...", "name": "Konferensrum 1", "capacity": 8, "type": "conference" }
+  "room": {
+    "_id": "...",
+    "name": "Konferensrum 1",
+    "capacity": 8,
+    "type": "conference"
+  }
 }
 ```
 
@@ -322,7 +327,12 @@ Uppdaterar ett eller flera fält. Fält som inte skickas med behålls.
 ```json
 {
   "message": "Rummet har uppdaterats.",
-  "room": { "_id": "...", "name": "Konferensrum 1", "capacity": 10, "type": "conference" }
+  "room": {
+    "_id": "...",
+    "name": "Konferensrum 1",
+    "capacity": 10,
+    "type": "conference"
+  }
 }
 ```
 
@@ -374,7 +384,12 @@ Tider anges i ISO 8601-format. `Z` betyder UTC (svensk vintertid är UTC+1).
   "message": "Bokningen har skapats.",
   "booking": {
     "_id": "6751a2f4c1e2b3a4d5e6f720",
-    "roomId": { "_id": "6751a2f4c1e2b3a4d5e6f710", "name": "Konferensrum Ekeby", "capacity": 12, "type": "conference" },
+    "roomId": {
+      "_id": "6751a2f4c1e2b3a4d5e6f710",
+      "name": "Konferensrum Ekeby",
+      "capacity": 12,
+      "type": "conference"
+    },
     "userId": { "_id": "6751a2f4c1e2b3a4d5e6f701", "username": "merna" },
     "startTime": "2026-12-10T09:00:00.000Z",
     "endTime": "2026-12-10T11:00:00.000Z"
@@ -396,7 +411,12 @@ rummets och användarens namn.
 [
   {
     "_id": "6751a2f4c1e2b3a4d5e6f720",
-    "roomId": { "_id": "...", "name": "Konferensrum Ekeby", "capacity": 12, "type": "conference" },
+    "roomId": {
+      "_id": "...",
+      "name": "Konferensrum Ekeby",
+      "capacity": 12,
+      "type": "conference"
+    },
     "userId": { "_id": "...", "username": "merna" },
     "startTime": "2026-12-10T09:00:00.000Z",
     "endTime": "2026-12-10T11:00:00.000Z"
@@ -495,19 +515,21 @@ Notiser skickas med **socket.io** på samma adress som API:t. Klienten måste sk
 ansluter:
 
 ```js
-import { io } from 'socket.io-client'
+import { io } from "socket.io-client";
 
-const socket = io('https://DIN-APP.onrender.com', { auth: { token } })
+const socket = io("https://coworking-bokning.onrender.com", {
+  auth: { token },
+});
 
-socket.on('booking:created', (data) => console.log(data.message))
-socket.on('booking:updated', (data) => console.log(data.message))
-socket.on('booking:deleted', (data) => console.log(data.message))
+socket.on("booking:created", (data) => console.log(data.message));
+socket.on("booking:updated", (data) => console.log(data.message));
+socket.on("booking:deleted", (data) => console.log(data.message));
 ```
 
-| Händelse | Skickas när |
-|---|---|
-| `booking:created` | En bokning skapas |
-| `booking:updated` | En bokning ändras |
+| Händelse          | Skickas när         |
+| ----------------- | ------------------- |
+| `booking:created` | En bokning skapas   |
+| `booking:updated` | En bokning ändras   |
 | `booking:deleted` | En bokning tas bort |
 
 **Innehåll i varje notis:**
@@ -553,14 +575,14 @@ Om Redis inte är konfigurerat eller inte svarar fungerar API:t ändå, bara uta
 **Felhantering** (`src/middleware/errorHandler.js`): alla fel samlas i en central funktion som svarar med rätt
 statuskod och ett begripligt meddelande på svenska.
 
-| Statuskod | När | Exempel |
-|---|---|---|
-| `400` | Felaktig förfrågan | Ogiltigt datum, sluttid före starttid, ogiltig JSON, ogiltigt id |
-| `401` | Inte inloggad | Token saknas, är ogiltig eller har gått ut |
-| `403` | Saknar behörighet | En `User` försöker skapa ett rum eller ändra någon annans bokning |
-| `404` | Finns inte | Rummet, bokningen eller rutten finns inte |
-| `409` | Konflikt | Rummet är redan bokat, användarnamnet är taget |
-| `500` | Serverfel | Oväntat fel. Detaljerna loggas men visas inte för användaren |
+| Statuskod | När                | Exempel                                                           |
+| --------- | ------------------ | ----------------------------------------------------------------- |
+| `400`     | Felaktig förfrågan | Ogiltigt datum, sluttid före starttid, ogiltig JSON, ogiltigt id  |
+| `401`     | Inte inloggad      | Token saknas, är ogiltig eller har gått ut                        |
+| `403`     | Saknar behörighet  | En `User` försöker skapa ett rum eller ändra någon annans bokning |
+| `404`     | Finns inte         | Rummet, bokningen eller rutten finns inte                         |
+| `409`     | Konflikt           | Rummet är redan bokat, användarnamnet är taget                    |
+| `500`     | Serverfel          | Oväntat fel. Detaljerna loggas men visas inte för användaren      |
 
 Express 5 skickar automatiskt fel från `async`-funktioner vidare till felhanteraren, så controllers kan kasta
 `AppError` direkt utan `try...catch` i varje funktion.
