@@ -1,7 +1,10 @@
-// Ett fel med en HTTP-statuskod, t.ex. new AppError(404, 'Rummet finns inte')
+// Skapar ett eget fel som innehåller en HTTP-statuskod.
 export class AppError extends Error {
   constructor(statusCode, message) {
-    super(message)
-    this.statusCode = statusCode
+    // Skickar felmeddelandet till den inbyggda Error-klassen.
+    super(message);
+
+    // Sparar HTTP-statuskoden på felet.
+    this.statusCode = statusCode;
   }
 }

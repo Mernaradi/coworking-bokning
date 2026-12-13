@@ -1,21 +1,48 @@
-import winston from 'winston'
-import { config } from './env.js'
+import winston from "winston";
+import { config } from "./env.js";
 
-const { combine, timestamp, printf, colorize, errors, json } = winston.format
+// Hämtar funktioner för att formatera loggmeddelanden.
+const { combine, timestamp, printf, colorize, errors, json } = winston.format;
 
-const readableFormat = printf(({ level, message, timestamp, stack }) => `${timestamp} ${level}: ${stack || message}`)
+// Bestämmer hur loggarna ska visas i terminalen.
+const readableFormat = printf(
+  ({ level, message, timestamp, stack }) =>
+    `${timestamp} ${level}: ${stack || message}`,
+);
 
-// Loggar till terminalen och till filerna logs/error.log (bara fel) och logs/combined.log (allt)
+// Skapar en logger som skriver till terminalen och loggfiler.
 const logger = winston.createLogger({
-  level: process.env.LOG_LEVEL || 'info',
-  format: combine(timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }), errors({ stack: true })),
-  transports: [
-    new winston.transports.Console({
-      format: config.isProduction ? readableFormat : combine(colorize(), readableFormat),
-    }),
-    new winston.transports.File({ filename: 'logs/error.log', level: 'error', format: json() }),
-    new winston.transports.File({ filename: 'logs/combined.log', format: json() }),
-  ],
-})
+  // Bestämmer vilka loggnivåer som ska registreras.
+  level: process.env.LOG_LEVEL || "info",
 
-export default logger
+  // Lägger till tidsstämpel och information om eventuella fel.
+  format: combine(
+    timestamp({ format: "YYYY-MM-DD HH:mm:ss" }),
+    errors({ stack: true }),
+  ),
+
+  transports: [
+    // Visar loggar i terminalen.
+    new winston.transports.Console({
+      format: config.isProduction
+        ? readableFormat
+        : combine(colorize(), readableFormat),
+    }),
+
+    // Sparar endast felmeddelanden i error.log.
+    new winston.transports.File({
+      filename: "logs/error.log",
+      level: "error",
+      format: json(),
+    }),
+
+    // Sparar alla loggmeddelanden i combined.log.
+    new winston.transports.File({
+      filename: "logs/combined.log",
+      format: json(),
+    }),
+  ],
+});
+
+// Gör logger tillgänglig för andra filer.
+export default logger;

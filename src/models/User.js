@@ -1,21 +1,29 @@
-import mongoose from 'mongoose'
+import mongoose from "mongoose";
 
+// Skapar en mall för hur användare ska sparas i databasen.
 const userSchema = new mongoose.Schema(
   {
+    // Användarnamnet måste anges och vara unikt.
     username: { type: String, required: true, unique: true, trim: true },
+
+    // Lösenordet måste anges men hämtas inte automatiskt från databasen.
     password: { type: String, required: true, select: false },
-    role: { type: String, enum: ['User', 'Admin'], default: 'User' },
+
+    // Användaren kan vara vanlig användare eller administratör.
+    role: { type: String, enum: ["User", "Admin"], default: "User" },
   },
+  // Sparar automatiskt när kontot skapades och uppdaterades.
   { timestamps: true },
-)
+);
 
-// Lösenordet skickas aldrig ut i API-svar
-userSchema.set('toJSON', {
+// Tar bort lösenord och intern versionsinformation från API-svar.
+userSchema.set("toJSON", {
   transform: (doc, ret) => {
-    delete ret.password
-    delete ret.__v
-    return ret
+    delete ret.password;
+    delete ret.__v;
+    return ret;
   },
-})
+});
 
-export default mongoose.model('User', userSchema)
+// Skapar och exporterar User-modellen.
+export default mongoose.model("User", userSchema);

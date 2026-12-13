@@ -1,14 +1,29 @@
-import { Router } from 'express'
-import { createBooking, deleteBooking, getBookings, updateBooking } from '../controllers/bookingController.js'
-import { authenticate } from '../middleware/auth.js'
+import { Router } from "express";
+import {
+  createBooking,
+  deleteBooking,
+  getBookings,
+  updateBooking,
+} from "../controllers/bookingController.js";
+import { authenticate } from "../middleware/auth.js";
 
-const router = Router()
+// Skapar en router för bokningarnas API-adresser.
+const router = Router();
 
-router.use(authenticate)
+// Kräver att användaren är inloggad för alla bokningsfunktioner.
+router.use(authenticate);
 
-router.post('/', createBooking)
-router.get('/', getBookings)
-router.put('/:id', updateBooking)
-router.delete('/:id', deleteBooking)
+// Skapar en ny bokning.
+router.post("/", createBooking);
 
-export default router
+// Hämtar bokningar.
+router.get("/", getBookings);
+
+// Uppdaterar en befintlig bokning.
+router.put("/:id", updateBooking);
+
+// Tar bort en befintlig bokning.
+router.delete("/:id", deleteBooking);
+
+// Gör routern tillgänglig för app.js.
+export default router;

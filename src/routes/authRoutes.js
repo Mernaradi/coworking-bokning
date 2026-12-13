@@ -1,9 +1,14 @@
-import { Router } from 'express'
-import { login, register } from '../controllers/authController.js'
+import { Router } from "express";
+import { login, register } from "../controllers/authController.js";
 
-const router = Router()
+// Skapar en router för autentiseringsadresserna.
+const router = Router();
 
-router.post('/register', register)
-router.post('/login', login)
+// Kopplar registreringsadressen till register-funktionen.
+router.post("/register", register);
 
-export default router
+// Kopplar inloggningsadressen till login-funktionen.
+router.post("/login", login);
+
+// Gör routern tillgänglig för app.js.
+export default router;

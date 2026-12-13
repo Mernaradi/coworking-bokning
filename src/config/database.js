@@ -1,31 +1,43 @@
-import mongoose from 'mongoose'
-import { config } from './env.js'
-import logger from './logger.js'
+import mongoose from "mongoose";
+import { config } from "./env.js";
+import logger from "./logger.js";
 
-let memoryServer = null
+// Sparar den tillfälliga databasen om en sådan startas.
+let memoryServer = null;
 
+// Ansluter till MongoDB.
 export async function connectDatabase() {
-  let uri = config.mongoUri
+  let uri = config.mongoUri;
 
-  // Utan MONGODB_URI startas en tillfällig databas i minnet, så att projektet kan köras lokalt direkt
+  // Om ingen databasadress finns startas en tillfällig databas lokalt.
   if (!uri) {
-    if (config.isProduction) throw new Error('MONGODB_URI måste vara satt i produktion')
+    // I produktion måste en riktig databasadress anges.
+    if (config.isProduction)
+      throw new Error("MONGODB_URI måste vara satt i produktion");
 
-    const { MongoMemoryServer } = await import('mongodb-memory-server-core')
-    memoryServer = await MongoMemoryServer.create()
-    uri = memoryServer.getUri()
-    logger.warn('MONGODB_URI saknas – använder en tillfällig databas i minnet (data försvinner vid omstart)')
+    // Startar en tillfällig MongoDB-databas i minnet.
+    const { MongoMemoryServer } = await import("mongodb-memory-server-core");
+    memoryServer = await MongoMemoryServer.create();
+    uri = memoryServer.getUri();
+
+    // Loggar en varning eftersom informationen försvinner vid omstart.
+    logger.warn(
+      "MONGODB_URI saknas – använder en tillfällig databas i minnet (data försvinner vid omstart)",
+    );
   }
 
-  await mongoose.connect(uri)
-  logger.info('Ansluten till MongoDB')
+  // Ansluter till databasen med hjälp av Mongoose.
+  await mongoose.connect(uri);
+  logger.info("Ansluten till MongoDB");
 }
 
+// Kontrollerar om MongoDB är ansluten.
 export function isDatabaseConnected() {
-  return mongoose.connection.readyState === 1
+  return mongoose.connection.readyState === 1;
 }
 
+// Kopplar ner databasen och stoppar eventuell tillfällig databas.
 export async function disconnectDatabase() {
-  await mongoose.disconnect()
-  if (memoryServer) await memoryServer.stop()
+  await mongoose.disconnect();
+  if (memoryServer) await memoryServer.stop();
 }

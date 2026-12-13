@@ -1,12 +1,18 @@
-import { Router } from 'express'
-import { deleteUser, getUsers } from '../controllers/userController.js'
-import { authenticate, requireAdmin } from '../middleware/auth.js'
+import { Router } from "express";
+import { deleteUser, getUsers } from "../controllers/userController.js";
+import { authenticate, requireAdmin } from "../middleware/auth.js";
 
-const router = Router()
+// Skapar en router för användaradministrationen.
+const router = Router();
 
-router.use(authenticate, requireAdmin)
+// Alla adresser kräver både inloggning och administratörsbehörighet.
+router.use(authenticate, requireAdmin);
 
-router.get('/', getUsers)
-router.delete('/:id', deleteUser)
+// Hämtar alla användare.
+router.get("/", getUsers);
 
-export default router
+// Tar bort en användare baserat på användarens ID.
+router.delete("/:id", deleteUser);
+
+// Gör routern tillgänglig för app.js.
+export default router;

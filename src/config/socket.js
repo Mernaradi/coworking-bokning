@@ -1,46 +1,58 @@
-import jwt from 'jsonwebtoken'
-import { Server } from 'socket.io'
-import { config } from './env.js'
-import logger from './logger.js'
+import jwt from "jsonwebtoken";
+import { Server } from "socket.io";
+import { config } from "./env.js";
+import logger from "./logger.js";
 
-let io = null
+// Håller Socket.IO-servern.
+let io = null;
 
+// Startar Socket.IO och kopplar den till HTTP-servern.
 export function initSocket(httpServer) {
-  io = new Server(httpServer, { cors: { origin: '*' } })
+  io = new Server(httpServer, { cors: { origin: "*" } });
 
-  // Bara inloggade får ansluta: klienten skickar sin JWT i auth.token
+  // Kontrollerar att användaren har en giltig JWT innan anslutning.
   io.use((socket, next) => {
-    const token = socket.handshake.auth?.token
-    if (!token) return next(new Error('Token saknas'))
+    const token = socket.handshake.auth?.token;
+    if (!token) return next(new Error("Token saknas"));
 
     try {
-      socket.user = jwt.verify(token, config.jwtSecret)
-      next()
+      socket.user = jwt.verify(token, config.jwtSecret);
+      next();
     } catch {
-      next(new Error('Ogiltig token'))
+      next(new Error("Ogiltig token"));
     }
-  })
+  });
 
-  io.on('connection', (socket) => {
-    const { userId, username, role } = socket.user
+  // Körs när en användare ansluter.
+  socket.on("connection", (socket) => {
+    const { userId, username, role } = socket.user;
 
-    // Varje användare får ett eget "rum" så att notiser bara går till rätt person
-    socket.join(`user:${userId}`)
-    if (role === 'Admin') socket.join('admins')
+    // Varje användare får ett eget rum för sina notiser.
+    socket.join(`user:${userId}`);
 
-    logger.info(`Realtidsanslutning öppnad för ${username}`)
-    socket.on('disconnect', () => logger.info(`Realtidsanslutning stängd för ${username}`))
-  })
+    // Administratörer ansluts även till administratörernas rum.
+    if (role === "Admin") socket.join("admins");
+
+    logger.info(`Realtidsanslutning öppnad för ${username}`);
+
+    // Loggar när användaren kopplar från.
+    socket.on("disconnect", () =>
+      logger.info(`Realtidsanslutning stängd för ${username}`),
+    );
+  });
 }
 
-// Skickar en notis till bokningens ägare och till alla admins
+// Skickar en notis till bokningens ägare och alla administratörer.
 export function notifyBookingChange(event, booking, message) {
-  if (!io) return
+  if (!io) return;
 
-  const ownerId = booking.userId?._id ?? booking.userId
-  io.to(`user:${ownerId}`).to('admins').emit(event, {
+  // Hämtar bokningsägarens ID, oavsett om användaren är ett objekt eller ett ID.
+  const ownerId = booking.userId?._id ?? booking.userId;
+
+  // Skickar händelsen till rätt användare och administratörerna.
+  io.to(`user:${ownerId}`).to("admins").emit(event, {
     message,
     booking,
     timestamp: new Date().toISOString(),
-  })
+  });
 }
