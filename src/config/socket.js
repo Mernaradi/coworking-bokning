@@ -24,7 +24,7 @@ export function initSocket(httpServer) {
   });
 
   // Körs när en användare ansluter.
-  socket.on("connection", (socket) => {
+  io.on("connection", (socket) => {
     const { userId, username, role } = socket.user;
 
     // Varje användare får ett eget rum för sina notiser.
@@ -56,3 +56,4 @@ export function notifyBookingChange(event, booking, message) {
     timestamp: new Date().toISOString(),
   });
 }
+
